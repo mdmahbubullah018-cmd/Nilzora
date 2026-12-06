@@ -237,11 +237,22 @@ const styles = StyleSheet.create({
    * The logo's own space: a square that is smaller than the card, so the mark reads as a logo
    * rather than a picture. It carries no background, border or shadow of its own.
    */
+  /*
+   * The logo's own tile: a rounded surface on all four corners with the same quiet border the
+   * category covers use, so the row reads as one family with the categories above it. The
+   * artwork stays contained inside it and is never cropped.
+   */
   brandLogoPanel: {
-    width: '82%',
+    width: '100%',
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: theme.spacing[2],
+    borderRadius: theme.radii.card,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+    overflow: 'hidden',
   },
   brandName: {
     maxWidth: '100%',

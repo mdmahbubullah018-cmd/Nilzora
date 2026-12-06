@@ -94,6 +94,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[2] },
-  label: { ...theme.text.subheading, letterSpacing: 0.1 },
+  // flexShrink 0: a squeezed label loses its tail on Android instead of overflowing evenly,
+  // which turned "Add to cart · ৳500" into "Add to cart ·" on a Galaxy S21.
+  label: { ...theme.text.subheading, letterSpacing: 0.1, flexShrink: 0 },
   disabled: { opacity: 0.5 },
 });

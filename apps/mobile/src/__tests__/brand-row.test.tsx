@@ -84,18 +84,32 @@ describe('BrandRow', () => {
     // The name and the real product count both sit under the logo, centred.
     expect(screen.getByText('9 products')).toBeOnTheScreen();
 
-    // The logo sits on a square panel, smaller than the card, so the mark reads as a logo.
+    // The logo sits on a square panel, smaller than the card, so the mark reads as a logo — and
+    // that panel is now a rounded tile with the same quiet border the category cards use.
     const panels: number[] = [];
+    const tiles: { borderRadius?: unknown; borderWidth?: unknown; overflow?: unknown }[] = [];
     const walk = (node: unknown): void => {
       if (node === null || typeof node !== 'object') return;
       const entry = node as { props?: { style?: unknown }; children?: unknown[] };
       const flat = StyleSheet.flatten(entry.props?.style as never) as
-        { aspectRatio?: unknown } | undefined;
+        | {
+            aspectRatio?: unknown;
+            borderRadius?: unknown;
+            borderWidth?: unknown;
+            overflow?: unknown;
+          }
+        | undefined;
       const ratio = flat?.aspectRatio;
       if (typeof ratio === 'number') panels.push(ratio);
+      if (typeof flat?.borderWidth === 'number' && flat.borderRadius !== undefined) {
+        tiles.push(flat);
+      }
       for (const child of entry.children ?? []) walk(child);
     };
     walk(view.toJSON());
     expect(panels).toContain(1);
+    // At least one rounded, bordered, clipped tile: the brand logo's own card.
+    expect(tiles.length).toBeGreaterThan(0);
+    expect(tiles.every((tile) => tile.overflow === 'hidden')).toBe(true);
   });
 });

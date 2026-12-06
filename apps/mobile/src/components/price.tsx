@@ -41,9 +41,18 @@ export function Price({
 
   return (
     <View accessible accessibilityLabel={spoken} style={styles.row}>
-      <Text style={[styles.price, { fontSize: dimensions.price }]}>{formatMoney(priceMinor)}</Text>
+      {/* The trailing hair space is deliberate: Android measures a string that starts with the
+          taka sign (a fallback-font glyph) about one digit too narrow, so a Text sized to its own
+          measurement paints "৳500" as "৳50". The space gives the last digit room to render. */}
+      <Text style={[styles.price, { fontSize: dimensions.price }]}>
+        {formatMoney(priceMinor)}
+        {'\u200A'}
+      </Text>
       {former !== null ? (
-        <Text style={[styles.former, { fontSize: dimensions.former }]}>{formatMoney(former)}</Text>
+        <Text style={[styles.former, { fontSize: dimensions.former }]}>
+          {formatMoney(former)}
+          {'\u200A'}
+        </Text>
       ) : null}
       {showSaving && saving !== null ? (
         <View style={styles.badge}>
@@ -56,15 +65,21 @@ export function Price({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: theme.spacing[2] },
+  /*
+   * No `fontVariant: ['tabular-nums']` and no shrinking here. On Android the taka sign falls
+   * back to another font, and with tabular figures (or a squeezed row) the last glyph of the
+   * amount is cut off — "৳500" renders as "৳50" on a Galaxy S21. The amount is short, so
+   * proportional figures keep the columns aligned in practice.
+   */
   price: {
     color: theme.colors.foreground,
     fontWeight: theme.fontWeights.semibold,
-    fontVariant: ['tabular-nums'],
+    flexShrink: 0,
   },
   former: {
     color: theme.colors.mutedForeground,
     textDecorationLine: 'line-through',
-    fontVariant: ['tabular-nums'],
+    flexShrink: 0,
   },
   badge: {
     alignSelf: 'center',

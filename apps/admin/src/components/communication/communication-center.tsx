@@ -23,7 +23,14 @@ import {
   type PostedChatMessage,
 } from '@nilzora/contracts';
 import { cn } from '@nilzora/ui';
-import { MessagesSquare } from 'lucide-react';
+import {
+  GripVertical,
+  Maximize2,
+  MessagesSquare,
+  Minimize2,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGet, apiPost } from './client';
 import { chatColumn } from './chat-style';
@@ -825,6 +832,31 @@ export function CommunicationCenter({
     [readExtras],
   );
 
+  // ----------------------------------------------------------------- workspace controls
+  // Pure UI state, kept here so the conversation, the composer and the scroll positions are
+  // never unmounted when the panels are resized, collapsed or maximized.
+  const [maximized, setMaximized] = useState(false);
+  const [listHidden, setListHidden] = useState(false);
+  const [queueWidth, setQueueWidth] = useState<number | null>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  /** Drag/keyboard resize of the conversation list; clamped so neither panel can vanish. */
+  const resizeTo = useCallback((nextLeftPx: number) => {
+    const host = workspaceRef.current;
+    if (host === null) return;
+    const left = host.getBoundingClientRect().left;
+    const clamped = Math.min(460, Math.max(248, Math.round(nextLeftPx - left)));
+    setQueueWidth(clamped);
+  }, []);
+
+  // Custom properties cannot be typed through React's `style`, so the queue width is written
+  // straight onto the element and consumed by the `--nz-queue` grid templates.
+  useEffect(() => {
+    const host = workspaceRef.current;
+    if (host === null) return;
+    if (queueWidth === null) host.style.removeProperty('--nz-queue');
+    else host.style.setProperty('--nz-queue', `${queueWidth}px`);
+  }, [queueWidth]);
+
   // ----------------------------------------------------------------- render
   const timeline = useMemo(() => buildTimeline(messages, notes, outbox), [messages, notes, outbox]);
   const seenMessageId = useMemo(
@@ -844,36 +876,133 @@ export function CommunicationCenter({
     (activeSummary === null ? 'Conversation' : customerLabel(activeSummary));
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:h-[calc(100dvh-20.5rem)] lg:min-h-96 lg:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(17rem,21rem)_minmax(0,1fr)_minmax(15rem,19rem)]">
-      <QueueList
-        conversations={conversations}
-        total={total}
-        state={listState}
-        error={listError}
-        activeId={activeId}
-        currentUserId={currentUserId}
-        filters={filters}
-        onFilters={changeFilters}
-        onSelect={select}
-        onRetry={() => void reloadQueue(filtersRef.current)}
-        hasMore={pagesLoaded < totalPages}
-        loadingMore={loadingMore}
-        onLoadMore={() => void loadMore()}
+    <div
+      ref={workspaceRef}
+      className={cn(
+        'grid grid-cols-[minmax(0,1fr)] gap-3',
+        listHidden
+          ? 'lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)]'
+          : 'lg:grid-cols-[var(--nz-queue,minmax(17rem,22rem))_minmax(0,1fr)] xl:grid-cols-[var(--nz-queue,minmax(17rem,21rem))_minmax(0,1fr)_minmax(15rem,19rem)]',
+        maximized
+          ? 'fixed inset-2 z-50 h-[calc(100dvh-1rem)] overflow-hidden rounded-2xl border border-border bg-surface p-3 shadow-2xl'
+          : 'lg:h-[calc(100dvh-6.5rem)] lg:min-h-136',
+      )}
+    >
+      <div className="col-span-full mb-0 flex h-8 items-center justify-end gap-1 lg:-mb-8 lg:relative lg:z-20">
+        <button
+          type="button"
+          aria-pressed={listHidden}
+          aria-label={listHidden ? 'Show conversation list' : 'Hide conversation list'}
+          title={listHidden ? 'Show conversation list' : 'Hide conversation list'}
+          onClick={() => setListHidden((current) => !current)}
+          className="hidden size-8 place-items-center rounded-lg bg-surface/95 text-muted-foreground ring-1 ring-border transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:grid"
+        >
+          {listHidden ? (
+            <PanelLeftOpen aria-hidden className="size-4" />
+          ) : (
+            <PanelLeftClose aria-hidden className="size-4" />
+          )}
+        </button>
+        <button
+          type="button"
+          aria-pressed={maximized}
+          aria-label={maximized ? 'Restore workspace' : 'Maximize workspace'}
+          title={maximized ? 'Restore workspace' : 'Maximize workspace'}
+          onClick={() => setMaximized((current) => !current)}
+          className="grid size-8 place-items-center rounded-lg bg-surface/95 text-muted-foreground ring-1 ring-border transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {maximized ? (
+            <Minimize2 aria-hidden className="size-4" />
+          ) : (
+            <Maximize2 aria-hidden className="size-4" />
+          )}
+        </button>
+      </div>
+
+      <div
         className={cn(
-          'h-[calc(100dvh-20.5rem)] min-h-80 lg:h-auto lg:min-h-0',
-          mobileThread && 'hidden lg:flex',
+          'relative h-[calc(100dvh-15rem)] min-h-104 lg:h-full lg:min-h-0',
+          mobileThread && 'hidden lg:block',
         )}
-      />
+      >
+        <QueueList
+          conversations={conversations}
+          total={total}
+          state={listState}
+          error={listError}
+          activeId={activeId}
+          currentUserId={currentUserId}
+          filters={filters}
+          onFilters={changeFilters}
+          onSelect={select}
+          onRetry={() => void reloadQueue(filtersRef.current)}
+          hasMore={pagesLoaded < totalPages}
+          loadingMore={loadingMore}
+          onLoadMore={() => void loadMore()}
+          className="h-full"
+        />
+        {listHidden ? null : (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize conversation list"
+            aria-valuemin={248}
+            aria-valuemax={460}
+            aria-valuenow={queueWidth ?? undefined}
+            tabIndex={0}
+            onPointerDown={(event) => {
+              event.preventDefault();
+              const move = (moveEvent: PointerEvent) => resizeTo(moveEvent.clientX);
+              const stop = () => {
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', stop);
+                document.body.style.removeProperty('cursor');
+                document.body.style.removeProperty('user-select');
+              };
+              document.body.style.cursor = 'col-resize';
+              document.body.style.userSelect = 'none';
+              window.addEventListener('pointermove', move);
+              window.addEventListener('pointerup', stop);
+            }}
+            onKeyDown={(event) => {
+              const current = queueWidth ?? 352;
+              if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                resizeTo(
+                  workspaceRef.current === null
+                    ? current
+                    : workspaceRef.current.getBoundingClientRect().left + current - 16,
+                );
+              } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                resizeTo(
+                  workspaceRef.current === null
+                    ? current
+                    : workspaceRef.current.getBoundingClientRect().left + current + 16,
+                );
+              } else if (event.key === 'Home') {
+                event.preventDefault();
+                setQueueWidth(248);
+              } else if (event.key === 'End') {
+                event.preventDefault();
+                setQueueWidth(460);
+              }
+            }}
+            className="absolute inset-y-0 right-3 hidden w-2 cursor-col-resize place-items-center rounded-full text-muted-foreground/70 transition hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:grid"
+          >
+            <GripVertical aria-hidden className="size-3.5" />
+          </div>
+        )}
+      </div>
 
       <section
         aria-label={tx('Conversation')}
         className={cn(
           chatColumn,
-          'h-[calc(100dvh-20.5rem)] min-h-80 lg:h-auto lg:min-h-0',
+          'h-[calc(100dvh-15rem)] min-h-104 lg:h-full lg:min-h-0',
           !mobileThread && 'hidden lg:flex',
         )}
       >
-        ````````
         {activeId === null ? (
           <div className="grid flex-1 place-items-center p-8 text-center">
             <div className="grid max-w-sm justify-items-center gap-4">

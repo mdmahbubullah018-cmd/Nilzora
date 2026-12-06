@@ -54,12 +54,16 @@ export default async function CommunicationPage({
 
   return (
     <WorkspaceShell workspace="admin" user={user} csrf={csrf}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-        <PageHeader
-          eyebrow="Customer care"
-          title="Communication"
-          description="Every customer conversation in one place. Reply here, keep internal notes to yourself, and hand a thread to a teammate."
-        />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:gap-3">
+        {/* On lg the page chrome is compacted — the description paragraph is dropped — so the
+            workspace itself can claim ~10% more height without ever overlapping the shell. */}
+        <div className="lg:[&_p]:hidden">
+          <PageHeader
+            eyebrow="Customer care"
+            title="Communication"
+            description="Every customer conversation in one place. Reply here, keep internal notes to yourself, and hand a thread to a teammate."
+          />
+        </div>
 
         {!firstPage.ok ? (
           <Alert tone="warning" title="The support queue could not be loaded">

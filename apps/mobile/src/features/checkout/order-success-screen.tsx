@@ -192,23 +192,56 @@ function PlacedOrder({ order, note, saving, onSave, onOpenOrder, onContinue }: P
       {note ? <Notice tone="success">{note}</Notice> : null}
 
       <Card style={styles.panel}>
+        <Text style={styles.panelTitle}>Payment</Text>
+        <View style={styles.row}>
+          <Text style={styles.rowLabel}>Method</Text>
+          <Text style={styles.rowValue}>Cash on Delivery</Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.rowLabel}>Order total</Text>
+          <Text style={styles.rowValue}>{formatMoney(order.totalMinor)}</Text>
+        </View>
+        <View style={[styles.row, styles.rowLast]}>
+          <Text style={styles.rowLabel}>Due on delivery</Text>
+          <Text style={styles.rowValueStrong}>{formatMoney(money.dueMinor)}</Text>
+        </View>
+        <Text style={styles.rowNote}>{dueNote}</Text>
+      </Card>
+
+      <Card style={styles.panel}>
+        <Text style={styles.panelTitle}>What happens next</Text>
         <View style={styles.step}>
-          <Truck size={16} color={theme.colors.primary} accessible={false} />
-          <Text style={styles.stepText}>{dueNote} Payment method: Cash on Delivery.</Text>
+          <View style={styles.stepIcon}>
+            <PackageCheck size={16} color={theme.colors.primary} accessible={false} />
+          </View>
+          <View style={styles.stepBody}>
+            <Text style={styles.stepTitle}>We confirm your order</Text>
+            <Text style={styles.stepText}>Then we pack it. Follow each step under My Orders.</Text>
+          </View>
         </View>
         <View style={styles.step}>
-          <PackageCheck size={16} color={theme.colors.primary} accessible={false} />
-          <Text style={styles.stepText}>
-            We confirm your order, then pack it. Follow each step under My Orders.
-          </Text>
+          <View style={styles.stepIcon}>
+            <Truck size={16} color={theme.colors.primary} accessible={false} />
+          </View>
+          <View style={styles.stepBody}>
+            <Text style={styles.stepTitle}>It arrives, you pay</Text>
+            <Text style={styles.stepText}>
+              Hand the amount due to the courier when the parcel arrives.
+            </Text>
+          </View>
         </View>
         {/* The same promise the order screen keeps: a cancellation is possible until it is confirmed. */}
         <View style={styles.step}>
-          <Info size={16} color={theme.colors.primary} accessible={false} />
-          <Text style={styles.stepText}>
-            Changed your mind? You can cancel while the order is awaiting confirmation, from its
-            details under My Orders.
-          </Text>
+          <View style={styles.stepIcon}>
+            <Info size={16} color={theme.colors.primary} accessible={false} />
+          </View>
+          <View style={styles.stepBody}>
+            <Text style={styles.stepTitle}>Changed your mind?</Text>
+            <Text style={styles.stepText}>
+              You can cancel while the order is awaiting confirmation, from its details under My
+              Orders.
+            </Text>
+          </View>
         </View>
       </Card>
 
@@ -246,19 +279,22 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing[6],
   },
   tick: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#DCFCE7',
+    borderWidth: 1,
+    borderColor: theme.notice.success.border,
   },
   heroTitle: {
     color: theme.colors.foreground,
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: theme.fontWeights.semibold,
     textAlign: 'center',
+    letterSpacing: -0.3,
   },
   heroBody: {
     color: theme.colors.mutedForeground,
@@ -267,8 +303,45 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   panel: { gap: theme.spacing[3] },
-  step: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing[2] },
-  stepText: { flex: 1, color: theme.colors.mutedForeground, fontSize: 13, lineHeight: 19 },
+  panelTitle: {
+    color: theme.colors.foreground,
+    fontSize: 15,
+    fontWeight: theme.fontWeights.semibold,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: theme.spacing[3],
+    paddingBottom: theme.spacing[2],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.border,
+  },
+  rowLast: { borderBottomWidth: 0, paddingBottom: 0 },
+  rowLabel: { color: theme.colors.mutedForeground, fontSize: 13 },
+  rowValue: { color: theme.colors.foreground, fontSize: 14, fontWeight: theme.fontWeights.medium },
+  rowValueStrong: {
+    color: theme.colors.foreground,
+    fontSize: 16,
+    fontWeight: theme.fontWeights.semibold,
+  },
+  rowNote: { color: theme.colors.mutedForeground, fontSize: 12, lineHeight: 17 },
+  step: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing[3] },
+  stepIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: theme.radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.iconSurface,
+  },
+  stepBody: { flex: 1, gap: 2 },
+  stepTitle: {
+    color: theme.colors.foreground,
+    fontSize: 13.5,
+    fontWeight: theme.fontWeights.semibold,
+  },
+  stepText: { color: theme.colors.mutedForeground, fontSize: 13, lineHeight: 19 },
   numberChip: {
     alignSelf: 'stretch',
     alignItems: 'center',
@@ -287,7 +360,8 @@ const styles = StyleSheet.create({
   },
   numberValue: {
     color: theme.colors.foreground,
-    fontSize: 17,
+    fontSize: 19,
+    letterSpacing: 0.4,
     fontWeight: theme.fontWeights.semibold,
   },
   actions: { gap: theme.spacing[2] },

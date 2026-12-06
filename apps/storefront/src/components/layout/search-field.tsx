@@ -162,7 +162,7 @@ export function SearchField({
           className={cn(
             'w-full rounded-full pr-12 text-sm ring-1 transition-[background-color,color,box-shadow] duration-300 outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&::-webkit-search-cancel-button]:hidden',
             variant === 'page' ? 'pl-11' : 'pl-4',
-            visualSearch && (variant === 'page' ? 'pr-28' : 'pr-20'),
+            visualSearch && (variant === 'page' ? 'pr-[calc(7rem+3%)]' : 'pr-[calc(5rem+3%)]'),
             fieldTone[variant],
           )}
         />
@@ -174,7 +174,7 @@ export function SearchField({
               setText('');
               inputRef.current?.focus();
             }}
-            className="absolute inset-y-0 right-20 grid w-10 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground"
+            className="absolute inset-y-0 right-[calc(5rem+3%)] grid w-10 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
@@ -188,9 +188,9 @@ export function SearchField({
               // Always the brand blue: the camera is a destination, not a hint, so it keeps its
               // colour over the banner and on the frosted bar alike.
               'absolute inset-y-0 grid w-10 cursor-pointer place-items-center rounded-full text-primary transition-colors hover:text-primary-action',
-              // A step in from the left of the trailing slot: the camera sits centred under the
-              // thumb instead of hugging the edge of its action area.
-              variant === 'page' ? 'right-10' : 'right-9',
+              // A step in from the left of the trailing slot, plus 3% of the field's width, so the
+              // camera sits a comfortable margin in from the bar's right edge at every width.
+              variant === 'page' ? 'right-[calc(2.5rem+3%)]' : 'right-[calc(2.25rem+3%)]',
             )}
             onMouseDown={(event) => event.stopPropagation()}
           >

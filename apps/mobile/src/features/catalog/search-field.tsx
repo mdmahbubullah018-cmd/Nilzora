@@ -1,11 +1,21 @@
 import { Camera, Mic, Search, X } from 'lucide-react-native';
 import type { Ref } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 import { theme } from '@/theme';
 import { MAX_SEARCH_LENGTH } from './catalog-query';
 
 /** Extends each icon slot back towards a comfortable target without adding visible space. */
 const ACTION_HIT_SLOP = { top: 6, bottom: 6, left: 7, right: 7 } as const;
+
+/** How far the trailing icons sit in from the field's right edge, as a share of the screen. */
+const TRAILING_INSET_SHARE = 0.03;
 
 export interface SearchFieldProps {
   value: string;
@@ -41,6 +51,7 @@ export function SearchField({
   onVisualSearch,
   ref,
 }: SearchFieldProps) {
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.field}>
       <Search size={20} color={theme.colors.mutedForeground} accessible={false} />
@@ -78,8 +89,12 @@ export function SearchField({
       {onVisualSearch === undefined && onVoice === undefined ? null : (
         // One trailing group: the camera sits immediately left of the microphone, a thumb's
         // width apart rather than a bar's. Their tap areas overlap by the hit slop, which the
-        // pressables resolve in favour of whichever icon the finger is actually over.
-        <View style={styles.actions} testID="search-actions">
+        // pressables resolve in favour of whichever icon the finger is actually over. The pair
+        // also sits 3% of the screen in from the field's right edge, so the icons never touch it.
+        <View
+          style={[styles.actions, { marginRight: Math.round(width * TRAILING_INSET_SHARE) }]}
+          testID="search-actions"
+        >
           {onVoice === undefined ? null : (
             <Pressable
               accessibilityRole="button"

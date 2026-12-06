@@ -69,26 +69,68 @@ export function OrderSuccess({ order, pdfHref }: { order: OrderDetail; pdfHref: 
         <Fact label="Pay on delivery">{due}</Fact>
       </dl>
 
-      <ul className="grid gap-3 text-left text-sm text-muted-foreground">
-        <li className="flex items-start gap-3">
-          <PackageCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span>
-            We confirm your order, then pack it. You can follow every step in your orders.
-          </span>
-        </li>
-        <li className="flex items-start gap-3">
-          <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span>The courier may call the phone number on your order before delivery.</span>
-        </li>
-        <li className="flex items-start gap-3">
-          <Truck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span>
-            {money.dueMinor === 0
-              ? 'Nothing is left to pay on this order.'
-              : `Keep ${formatMoney(money.dueMinor)} ready in cash when it arrives.`}
-          </span>
-        </li>
-      </ul>
+      <div className="grid gap-3 rounded-xl border border-border/70 bg-surface-soft/60 p-4 text-left">
+        <h2 className="text-sm font-semibold text-foreground">Payment</h2>
+        <dl className="grid gap-2 text-sm">
+          <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2">
+            <dt className="text-muted-foreground">Method</dt>
+            <dd className="font-medium text-foreground">Cash on Delivery</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2">
+            <dt className="text-muted-foreground">Order total</dt>
+            <dd className="font-medium tabular-nums text-foreground">
+              {formatMoney(order.totalMinor)}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted-foreground">Due on delivery</dt>
+            <dd className="text-base font-semibold tabular-nums text-foreground">
+              {money.dueMinor === 0 ? 'Nothing due' : formatMoney(money.dueMinor)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="grid gap-3 text-left">
+        <h2 className="text-sm font-semibold text-foreground">What happens next</h2>
+        <ul className="grid gap-3">
+          <li className="flex items-start gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <PackageCheck aria-hidden="true" className="size-4" />
+            </span>
+            <span className="grid gap-0.5">
+              <span className="text-sm font-semibold text-foreground">We confirm your order</span>
+              <span className="text-sm text-muted-foreground">
+                Then we pack it. You can follow every step in your orders.
+              </span>
+            </span>
+          </li>
+          <li className="flex items-start gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <Phone aria-hidden="true" className="size-4" />
+            </span>
+            <span className="grid gap-0.5">
+              <span className="text-sm font-semibold text-foreground">A call before delivery</span>
+              <span className="text-sm text-muted-foreground">
+                The courier may call the phone number on your order before delivery.
+              </span>
+            </span>
+          </li>
+          <li className="flex items-start gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <Truck aria-hidden="true" className="size-4" />
+            </span>
+            <span className="grid gap-0.5">
+              <span className="text-sm font-semibold text-foreground">It arrives, you pay</span>
+              <span className="text-sm text-muted-foreground">
+                {money.dueMinor === 0
+                  ? 'Nothing is left to pay on this order.'
+                  : `Keep ${formatMoney(money.dueMinor)} ready in cash when it arrives.`}
+              </span>
+            </span>
+          </li>
+        </ul>
+      </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
         <Link

@@ -45,7 +45,7 @@ export function BrandTile({ brand, compact = false }: { brand: Brand; compact?: 
       <Link
         href={brandHref(brand.slug)}
         aria-label={`${brand.name}, ${count}`}
-        className="group relative flex h-full flex-col items-center gap-1 overflow-hidden rounded-2xl px-2 pt-2 pb-2 text-center transition-colors duration-200 hover:bg-brand-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+        className="group relative flex h-full flex-col items-center gap-1 overflow-hidden rounded-2xl border border-border/70 bg-surface px-2 pt-2 pb-2 text-center transition-colors duration-200 hover:border-primary/40 hover:bg-brand-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
       >
         <span className="block w-[78%] shrink-0">
           <span className="relative block aspect-square w-full">

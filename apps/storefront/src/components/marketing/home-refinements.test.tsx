@@ -129,12 +129,15 @@ describe('the home page brands', () => {
     expect(items[0]?.className).toContain('shrink-0');
 
     const tile = within(list).getAllByRole('link')[0];
-    // A card like the category row's beside it: rounded and clipped, so nothing spills, with
-    // its own hover highlight — but no border, ring or shadow around the artwork.
+    // A card like the category row's beside it: rounded on all four corners and clipped, so
+    // nothing spills, on the same surface with the same quiet hairline border the category
+    // cards use — and still no ring or shadow around the artwork.
     expect(tile?.className).toContain('rounded-2xl');
     expect(tile?.className).toContain('overflow-hidden');
     expect(tile?.className).toContain('hover:bg-brand-soft/70');
-    expect(tile?.className).not.toMatch(/ring|border|shadow/);
+    expect(tile?.className).toContain('border-border/70');
+    expect(tile?.className).toContain('bg-surface');
+    expect(tile?.className).not.toMatch(/ring|shadow/);
     // The logo, contained and never stretched, on a square panel that fills the card's face.
     const picture = tile?.querySelector('img');
     expect(picture?.getAttribute('src')).toBe('https://media.example.com/brands/0/logo-thumb.webp');

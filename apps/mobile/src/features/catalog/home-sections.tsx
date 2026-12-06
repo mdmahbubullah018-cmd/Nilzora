@@ -2,7 +2,7 @@ import type { Category, ProductSummary } from '@nilzora/contracts';
 import { ArrowRight, Banknote, Camera, CloudOff, Mic, Search, Truck } from 'lucide-react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -41,6 +41,7 @@ export function HomeHeader({
   onPhotoSearch: () => void;
 }) {
   const voice = onVoiceSearch !== undefined && isVoiceSearchSupported();
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.header}>
       <TabHeader subtitle="Shop now, pay on delivery" action={<CartButton />}>
@@ -61,7 +62,10 @@ export function HomeHeader({
           </Pressable>
           {/* The pair is one absolutely positioned row over the bar's right edge, so the two
               glyphs sit a thumb's width apart rather than a button's width apart. */}
-          <View style={styles.actions} testID="home-search-actions">
+          <View
+            style={[styles.actions, { right: Math.round(width * 0.03) }]}
+            testID="home-search-actions"
+          >
             {voice ? (
               <Pressable
                 accessibilityRole="button"

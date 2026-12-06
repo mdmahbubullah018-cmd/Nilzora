@@ -159,6 +159,7 @@ export function TwoFactorSetup({ csrf, next }: { csrf: CsrfInput; next: string }
   const tx = useTx();
   const [enrolled, enroll, enrolling] = useActionState(enrollTwoFactorAction, IDLE);
   const [activated, activate, activating] = useActionState(activateTwoFactorAction, IDLE);
+  const [secretCopied, setSecretCopied] = useState(false);
 
   const recoveryCodes =
     activated.status === 'success' ? (activated.values?.recoveryCodes ?? '').split(' ') : null;
@@ -205,9 +206,30 @@ export function TwoFactorSetup({ csrf, next }: { csrf: CsrfInput; next: string }
               <summary className="cursor-pointer text-sm font-medium text-foreground">
                 <AutoText>{'Can’t scan? Enter this key instead'}</AutoText>
               </summary>
-              <p className="mt-2 font-mono text-sm break-all text-foreground select-all">
-                {secret}
-              </p>
+              <div className="mt-2 flex items-start justify-between gap-3">
+                <p className="min-w-0 font-mono text-sm break-all text-foreground select-all">
+                  {secret}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => {
+                    void navigator.clipboard
+                      .writeText(secret)
+                      .then(() => {
+                        setSecretCopied(true);
+                      })
+                      .catch(() => {
+                        setSecretCopied(false);
+                      });
+                  }}
+                >
+                  {secretCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                  {tx(secretCopied ? 'Copied' : 'Copy key')}
+                </Button>
+              </div>
             </details>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ShoppingCart } from 'lucide-react-native';
+import { Plus, ShoppingCart } from 'lucide-react-native';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useApi } from '@/api/api-context';
 import { useCart } from '@/cart/cart-context';
@@ -250,6 +250,10 @@ function WishlistRowView({
               strokeWidth={1.9}
               accessible={false}
             />
+            {/* A small plus on the cart glyph: the control adds one, never opens the cart. */}
+            <View style={styles.addPlus} accessible={false}>
+              <Plus size={9} color="#FFFFFF" strokeWidth={3.2} />
+            </View>
           </PressableScale>
         ) : null}
         <IconButton
@@ -283,8 +287,10 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: theme.spacing[1] },
   name: { ...theme.text.bodyStrong, color: theme.colors.foreground },
   detail: { ...theme.text.caption, color: theme.colors.mutedForeground },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[1] },
-  /** A compact cart button beside the heart: same 40dp circle, brand-blue glyph on a tint. */
+  // The cart sits above the heart, one tap target each: the row keeps the heart where the
+  // customer looks for it and gives the add its own control instead of a second cramped icon.
+  actions: { flexDirection: 'column', alignItems: 'center', gap: theme.spacing[1] },
+  /** A compact cart button above the heart: same 40dp circle, brand-blue glyph on a tint. */
   addButton: {
     width: 40,
     height: 40,
@@ -294,6 +300,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
+  },
+  /** The plus sits on the glyph's lower-right corner so the control reads "add one". */
+  addPlus: {
+    position: 'absolute',
+    right: 6,
+    bottom: 6,
+    width: 14,
+    height: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: theme.radii.full,
+    backgroundColor: theme.colors.primary,
   },
   addPressed: { backgroundColor: theme.colors.surfaceMuted },
 });
